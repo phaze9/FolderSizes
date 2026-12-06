@@ -29,6 +29,9 @@ final class DirectoryTreeScanner {
         Files.walkFileTree(normalizedRoot, new SimpleFileVisitor<>() {
             @Override
             public FileVisitResult preVisitDirectory(Path directory, BasicFileAttributes attributes) {
+                if (!stack.isEmpty() && ExcludedDirectories.isExcludedDirectory(directory)) {
+                    return FileVisitResult.SKIP_SUBTREE;
+                }
                 stack.push(new Accumulator(directory));
                 return FileVisitResult.CONTINUE;
             }

@@ -137,7 +137,7 @@ public final class DirectoryMetricsService
 
         Set<Path> normalized = new HashSet<>();
         for (Path path : changedPaths) {
-            if (path != null) {
+            if (path != null && !ExcludedDirectories.isExcluded(path)) {
                 normalized.add(path.toAbsolutePath().normalize());
             }
         }
@@ -158,7 +158,7 @@ public final class DirectoryMetricsService
     /** Applies a file-content length change without discarding valid ancestor totals. */
     void fileLengthChanged(Path file, long oldLength, long newLength) {
         Path normalized = normalize(file);
-        if (normalized == null || oldLength < 0 || newLength < 0
+        if (normalized == null || ExcludedDirectories.isExcluded(normalized) || oldLength < 0 || newLength < 0
                 || !isRelevant(Set.of(normalized))) {
             return;
         }
@@ -171,7 +171,7 @@ public final class DirectoryMetricsService
     /** Adds a newly created file or known-empty directory to cached ancestors. */
     void pathAdded(Path path, DirectoryMetrics contribution, @Nullable DirectoryMetrics ownMetrics) {
         Path normalized = normalize(path);
-        if (normalized == null || !contribution.complete() || !isRelevant(Set.of(normalized))) {
+        if (normalized == null || ExcludedDirectories.isExcluded(normalized) || !contribution.complete() || !isRelevant(Set.of(normalized))) {
             return;
         }
 
@@ -188,7 +188,7 @@ public final class DirectoryMetricsService
     /** Removes a file or fully known directory subtree from cached ancestors. */
     void pathRemoved(Path path, DirectoryMetrics contribution) {
         Path normalized = normalize(path);
-        if (normalized == null || !contribution.complete() || !isRelevant(Set.of(normalized))) {
+        if (normalized == null || ExcludedDirectories.isExcluded(normalized) || !contribution.complete() || !isRelevant(Set.of(normalized))) {
             return;
         }
 
@@ -203,7 +203,7 @@ public final class DirectoryMetricsService
     void pathMoved(Path oldPath, Path newPath, DirectoryMetrics contribution) {
         Path normalizedOld = normalize(oldPath);
         Path normalizedNew = normalize(newPath);
-        if (normalizedOld == null || normalizedNew == null || !contribution.complete()
+        if (normalizedOld == null || normalizedNew == null || ExcludedDirectories.isExcluded(normalizedOld) || ExcludedDirectories.isExcluded(normalizedNew) || !contribution.complete()
                 || !isRelevant(Set.of(normalizedOld, normalizedNew))) {
             return;
         }
@@ -448,7 +448,7 @@ public final class DirectoryMetricsService
                 break;
             }
             DirectoryMetricsState.RestoredEntry restored = entry == null ? null : entry.restore();
-            if (restored != null) {
+            if (restored != null && !ExcludedDirectories.isExcluded(restored.path())) {
                 cache.put(restored.path(), new CacheEntry(restored.metrics(), now, false));
             }
         }

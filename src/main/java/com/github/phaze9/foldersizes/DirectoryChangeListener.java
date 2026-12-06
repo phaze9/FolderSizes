@@ -50,6 +50,10 @@ public final class DirectoryChangeListener implements BulkFileListener {
         Set<Path> fallback = new HashSet<>();
         try {
             for (VFileEvent event : events) {
+                Path eventPath = path(event.getPath());
+                if (eventPath != null && ExcludedDirectories.isExcluded(eventPath)) {
+                    continue;
+                }
                 if (!applyKnownChange(event)) {
                     addAffectedPaths(fallback, event);
                 }

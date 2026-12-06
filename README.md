@@ -7,6 +7,9 @@ src  12 dirs, 84 files, 1.27 MB
 ```
 
 The counts include all descendant directories and files. Symbolic links are counted as files and are not followed.
+`.Spotlight-V100` folders (macOS Spotlight metadata) are excluded from every count:
+they are never scanned, counted, or restored from cache, and VFS events inside them
+are ignored.
 Module details combine the recursive metrics of all the module's content roots.
 Folder details follow the Project view's **File Details** toggle. The plugin enables
 File Details automatically when it is first installed or re-enabled; turning File

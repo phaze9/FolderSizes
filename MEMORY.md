@@ -37,7 +37,7 @@ Do not install it into the application bundle itself.
 - Folder metrics are shown only while IntelliJ's **File Details** option is enabled. That action is backed by `UISettings.showInplaceComments` in IDEA 2026.2.3.
 - `FolderSizesPluginListener` enables File Details on first installation and after a dynamic plugin re-enable. An application property records an active installation so ordinary IDE restarts do not override a user's later manual choice; plugin unload clears the property for the next activation.
 - `DirectoryMetricsService` owns the per-project cache, persists it through IntelliJ's project cache storage, schedules background scans, coalesces Project view refreshes, handles manual invalidation, and removes descendant roots before combining multi-root metrics. `DirectoryMetricsState` is the XML-serializable snapshot model.
-- `DirectoryTreeScanner` performs a bottom-up NIO tree walk. A single scan publishes results for the requested root and its descendant directories.
+- `DirectoryTreeScanner` performs a bottom-up NIO tree walk. A single scan publishes results for the requested root and its descendant directories. `.Spotlight-V100` directories are never visited: they are skipped with `SKIP_SUBTREE`, so they are not counted in any ancestor and never appear in the results.
 - `DirectoryChangeListener` uses IntelliJ VFS event state to maintain cached totals incrementally when a change is exact: content-length changes, ordinary file creation/deletion, empty-directory creation, and cached subtree moves/renames. It snapshots deletions and moves in `before()` while the old `VirtualFile` state is still valid. Events without enough trustworthy information fall back to invalidating the affected subtree and cached ancestors.
 - `RecalculateFolderSizesAction` exposes **Recalculate Folder Sizes** in the Project view context menu and under **Options → Appearance**, and clears the cache.
 - `SortBySizeAction` exposes **Size** in the Project view's native **Sort By** menu. It installs `SizeComparator` for the active pane and restores IntelliJ's normal comparator when disabled.
@@ -61,6 +61,7 @@ Do not install it into the application bundle itself.
 - Sort-by-size requests missing folder and module metrics through the same background scan path. Unknown entries sort after known entries and move into place on the normal debounced Project view refresh.
 - Module and module-group decoration and size sorting share `DirectoryMetricsService.getCombinedMetricsOrSchedule`, so counts, total size, loading state, and partial status are derived from the same content-root results. Descendant content roots are removed before aggregation to prevent double-counting nested modules.
 - Unreadable paths do not abort the entire walk; affected totals are labeled `partial`.
+- `.Spotlight-V100` directories are excluded everywhere: the scanner skips them, exact VFS deltas and the fallback invalidation set ignore any path containing a `.Spotlight-V100` segment, and persisted cache entries under such paths are not restored. The scan root itself is still scanned.
 
 ## Build and verification
 
@@ -176,6 +177,11 @@ On 2026-09-27:
 - The persistent-cache build was deployed to the IDEA 2026.2 user-plugin directory. Its installed JAR matched the packaged JAR at SHA-256 `808e87178b00a744aff4d41bd96f2f9714e17930911f2a40752898101f216984`; the distributable ZIP SHA-256 was `2eb86e9e8e5852ea755bb0145b9a9805a1fb51911d5735efc7e170bd6885cbbb`.
 - The cache lifetime was increased from 10 minutes to 24 hours. Restored entries are accepted immediately, while IntelliJ startup and Project view refreshes update or invalidate only paths reported through VFS events. Automatic expiry and ambiguous-event invalidation use stale-while-refresh behavior so existing metrics remain visible until replacements are ready; only **Recalculate Folder Sizes** clears values to `calculating…`.
 - All 16 unit tests passed, and Plugin Verifier reported `Compatible` for IDEA builds `262.10968.63` and `263.5701.42`, with dynamic enable/disable eligibility. The build was deployed locally; its installed JAR matched the packaged JAR at SHA-256 `9eb732d536398582d95920d0466810f4828db7494f7949ac916e43284ce5980c`, and the distributable ZIP SHA-256 was `96146fdfdc05729bfe062368ec3277e15ca6d32005b57b18d02ca393d201123f`.
+
+On 2026-12-06:
+
+- `.Spotlight-V100` folders are excluded from every calculation: the scanner skips them with `SKIP_SUBTREE`, exact VFS deltas and the fallback invalidation set ignore any path containing a `.Spotlight-V100` segment, and persisted cache entries under such paths are not restored. The scan root itself is still scanned. A regression test verifies the exclusion.
+- All 17 unit tests passed and `./build-plugin.sh` succeeded. The build was deployed to the IDEA 2026.2 user-plugin directory; its installed JAR matched the packaged JAR at SHA-256 `c207c3c87f62c98a6e868f285bbef461fefbfaa87a0fa4082a47d9aa084bce40`, and the distributable ZIP SHA-256 was `0779df121e5298ae33a0ed73bd7b2dacaf9f8e6a5755fecb6254e9432a171c8c`.
 
 After copying a new build into the user plugin directory, restart IntelliJ to load it.
 
