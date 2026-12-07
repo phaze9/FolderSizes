@@ -15,7 +15,7 @@ Module metrics combine the recursive metrics of all unique module content roots.
 
 - GitHub: <https://github.com/phaze9/FolderSizes>
 - Plugin ID: `com.github.phaze9.foldersizes`
-- Current version: `1.0.1`
+- Current version: `1.0.2`
 - IntelliJ target: IDEA 2026.3.1, build 263 (sinceBuild 262, compatible with 2026.2)
 - Java toolchain: 25
 - Gradle wrapper: 9.1.0
@@ -88,7 +88,7 @@ remained small: about 52 KB of source and an 18–20 KB distributable ZIP.
 The installable artifact is generated at:
 
 ```text
-build/distributions/folder-sizes-1.0.1.zip
+build/distributions/folder-sizes-1.0.2.zip
 ```
 
 After every verified plugin code change, deploy the current ZIP to the user
@@ -96,7 +96,7 @@ plugin directory rather than leaving IntelliJ on the previous build:
 
 ```bash
 mkdir -p "$HOME/Library/Application Support/JetBrains/IntelliJIdea2026.3/plugins"
-/usr/bin/ditto -x -k build/distributions/folder-sizes-1.0.1.zip \
+/usr/bin/ditto -x -k build/distributions/folder-sizes-1.0.2.zip \
   "$HOME/Library/Application Support/JetBrains/IntelliJIdea2026.3/plugins"
 ```
 
@@ -155,6 +155,16 @@ the updates are under review; its confirmation said the additional checks can
 take up to two business days. Until approval completes, the Marketplace page
 exists but the plugin is not public.
 
+Version `1.0.2` was uploaded on 2026-12-08 to the Stable channel with public
+visibility after approval. Its ZIP has SHA-256
+`6cc73deb377b207621614fa915b8b34e001cde2d2ffe774ff7dcdc1d2ae7e6aa` (40,535 bytes).
+Before upload, all 17 unit tests passed and Plugin Verifier reported
+`Compatible` for IDEA builds `262.13037.15` and `263.8311.190`, with dynamic
+enable/disable eligibility. Marketplace confirmed **Upload Successful** and
+sent the update for moderation (additional checks by the Support team can take
+up to 2 business days). The 1.0.2 build was not deployed to the local IDE
+plugin directory; the running IntelliJ still has the 2026-12-06 build.
+
 Keep all email addresses out of tracked repository files and plugin metadata.
 The Marketplace vendor email is private. Direct public support and user
 communication to GitHub only.
@@ -188,6 +198,17 @@ On 2026-12-06 (2026.3.1 update):
 - The target IDE was bumped from 2026.2.3 to 2026.3.1 (build 263.8311.190) in `build.gradle.kts`; sinceBuild remains 262 for 2026.2 compatibility. All 17 unit tests passed against 2026.3.1.
 - Plugin Verifier reported `Compatible` for both IU-263.8311.190 and IU-262.13037.15, with dynamic enable/disable eligibility.
 - The rebuilt JAR was deployed to the IntelliJIdea2026.3 user-plugin directory; its installed JAR matched the packaged JAR at SHA-256 `5e304f0316eeb3b76735f50f0878133140881ef439d78766b500d06d9780c3a7`, and the distributable ZIP SHA-256 was `0064a4c86b77aad92bb0035f41a19e658234f83bb218a4476aee8cc9e420c45c`.
+
+On 2026-12-08:
+
+- Version bumped 1.0.1 → 1.0.2 (`build.gradle.kts`). All 17 unit tests passed,
+  `./build-plugin.sh` produced `build/distributions/folder-sizes-1.0.2.zip`
+  (SHA-256 `6cc73deb377b207621614fa915b8b34e001cde2d2ffe774ff7dcdc1d2ae7e6aa`),
+  and `./gradlew verifyPlugin` reported `Compatible` for IU-262.13037.15 and
+  IU-263.8311.190, with dynamic enable/disable eligibility.
+- The ZIP was uploaded to JetBrains Marketplace (edit page for plugin
+  34576-folder-sizes) via the browser-automation bridge; Marketplace reported
+  **Upload Successful** and the update is under moderation.
 
 After copying a new build into the user plugin directory, restart IntelliJ to load it.
 
