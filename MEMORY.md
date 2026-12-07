@@ -16,15 +16,15 @@ Module metrics combine the recursive metrics of all unique module content roots.
 - GitHub: <https://github.com/phaze9/FolderSizes>
 - Plugin ID: `com.github.phaze9.foldersizes`
 - Current version: `1.0.1`
-- IntelliJ target: IDEA 2026.2.3, build 262
+- IntelliJ target: IDEA 2026.3.1, build 263 (sinceBuild 262, compatible with 2026.2)
 - Java toolchain: 25
 - Gradle wrapper: 9.1.0
 - IntelliJ Platform Gradle Plugin: 2.19.0
 
-The development and installed target on this Mac is `/Applications/IntelliJ IDEA.app`, currently build `262.10968.63`. The plugin is installed in the corresponding per-user directory:
+The development and installed target on this Mac is `/Applications/IntelliJ IDEA.app`, currently build `263.8311.190`. The plugin is installed in the corresponding per-user directory:
 
 ```text
-~/Library/Application Support/JetBrains/IntelliJIdea2026.2/plugins/folder-sizes
+~/Library/Application Support/JetBrains/IntelliJIdea2026.3/plugins/folder-sizes
 ```
 
 Do not install it into the application bundle itself.
@@ -34,7 +34,7 @@ Do not install it into the application bundle itself.
 - `DirectoryMetricsDecorator` preserves the node's original name as the first colored-text fragment, then adds the Project view suffix; it never performs disk I/O on the UI thread. Local directory-backed nodes use their cached recursive metrics, while actual `Module` values combine the metrics of their content roots.
 - `ModuleContentRoots` resolves content roots for both `Module` and `ModuleGroup` values. Groups include modules from descendant groups, and nested content roots are collapsed before aggregation so files are not counted twice.
 - IntelliJ does not invoke `ProjectViewNodeDecorator` for its synthetic `ModuleGroupNode` rows. `ModuleGroupMetricsTreeStructureProvider` therefore replaces `ProjectViewModuleGroupNode` instances with `MetricsModuleGroupNode`; that wrapper appends the same shared metrics suffix from its `update()` method. The provider is registered through the supported project-level `com.intellij.treeStructureProvider` extension point.
-- Folder metrics are shown only while IntelliJ's **File Details** option is enabled. That action is backed by `UISettings.showInplaceComments` in IDEA 2026.2.3.
+- Folder metrics are shown only while IntelliJ's **File Details** option is enabled. That action is backed by `UISettings.showInplaceComments` in IDEA 2026.3.1.
 - `FolderSizesPluginListener` enables File Details on first installation and after a dynamic plugin re-enable. An application property records an active installation so ordinary IDE restarts do not override a user's later manual choice; plugin unload clears the property for the next activation.
 - `DirectoryMetricsService` owns the per-project cache, persists it through IntelliJ's project cache storage, schedules background scans, coalesces Project view refreshes, handles manual invalidation, and removes descendant roots before combining multi-root metrics. `DirectoryMetricsState` is the XML-serializable snapshot model.
 - `DirectoryTreeScanner` performs a bottom-up NIO tree walk. A single scan publishes results for the requested root and its descendant directories. `.Spotlight-V100` directories are never visited: they are skipped with `SKIP_SUBTREE`, so they are not counted in any ancestor and never appear in the results.
@@ -95,9 +95,9 @@ After every verified plugin code change, deploy the current ZIP to the user
 plugin directory rather than leaving IntelliJ on the previous build:
 
 ```bash
-mkdir -p "$HOME/Library/Application Support/JetBrains/IntelliJIdea2026.2/plugins"
+mkdir -p "$HOME/Library/Application Support/JetBrains/IntelliJIdea2026.3/plugins"
 /usr/bin/ditto -x -k build/distributions/folder-sizes-1.0.1.zip \
-  "$HOME/Library/Application Support/JetBrains/IntelliJIdea2026.2/plugins"
+  "$HOME/Library/Application Support/JetBrains/IntelliJIdea2026.3/plugins"
 ```
 
 Verify the installed JAR byte-for-byte against the JAR inside the ZIP. Restart
@@ -182,6 +182,12 @@ On 2026-12-06:
 
 - `.Spotlight-V100` folders are excluded from every calculation: the scanner skips them with `SKIP_SUBTREE`, exact VFS deltas and the fallback invalidation set ignore any path containing a `.Spotlight-V100` segment, and persisted cache entries under such paths are not restored. The scan root itself is still scanned. A regression test verifies the exclusion.
 - All 17 unit tests passed and `./build-plugin.sh` succeeded. The build was deployed to the IDEA 2026.2 user-plugin directory; its installed JAR matched the packaged JAR at SHA-256 `c207c3c87f62c98a6e868f285bbef461fefbfaa87a0fa4082a47d9aa084bce40`, and the distributable ZIP SHA-256 was `0779df121e5298ae33a0ed73bd7b2dacaf9f8e6a5755fecb6254e9432a171c8c`.
+
+On 2026-12-06 (2026.3.1 update):
+
+- The target IDE was bumped from 2026.2.3 to 2026.3.1 (build 263.8311.190) in `build.gradle.kts`; sinceBuild remains 262 for 2026.2 compatibility. All 17 unit tests passed against 2026.3.1.
+- Plugin Verifier reported `Compatible` for both IU-263.8311.190 and IU-262.13037.15, with dynamic enable/disable eligibility.
+- The rebuilt JAR was deployed to the IntelliJIdea2026.3 user-plugin directory; its installed JAR matched the packaged JAR at SHA-256 `5e304f0316eeb3b76735f50f0878133140881ef439d78766b500d06d9780c3a7`, and the distributable ZIP SHA-256 was `0064a4c86b77aad92bb0035f41a19e658234f83bb218a4476aee8cc9e420c45c`.
 
 After copying a new build into the user plugin directory, restart IntelliJ to load it.
 

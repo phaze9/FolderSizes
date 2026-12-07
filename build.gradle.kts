@@ -15,7 +15,7 @@ repositories {
 
 dependencies {
     intellijPlatform {
-        intellijIdea("2026.2.3")
+        intellijIdea("2026.3.1")
     }
 
     testImplementation(platform("org.junit:junit-bom:5.14.1"))
