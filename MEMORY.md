@@ -160,10 +160,11 @@ visibility after approval. Its ZIP has SHA-256
 `6cc73deb377b207621614fa915b8b34e001cde2d2ffe774ff7dcdc1d2ae7e6aa` (40,535 bytes).
 Before upload, all 17 unit tests passed and Plugin Verifier reported
 `Compatible` for IDEA builds `262.13037.15` and `263.8311.190`, with dynamic
-enable/disable eligibility. Marketplace confirmed **Upload Successful** and
-sent the update for moderation (additional checks by the Support team can take
-up to 2 business days). The 1.0.2 build was not deployed to the local IDE
-plugin directory; the running IntelliJ still has the 2026-12-06 build.
+enable/disable eligibility. Marketplace confirmed **Upload Successful**; on 2026-12-07 the plugin was
+approved and is now publicly available at
+https://plugins.jetbrains.com/plugin/34576-folder-sizes/versions/stable/1233533.
+The 1.0.2 build was not deployed to the local IDE plugin directory; the running
+IntelliJ still has the 2026-12-06 build.
 
 Keep all email addresses out of tracked repository files and plugin metadata.
 The Marketplace vendor email is private. Direct public support and user
@@ -208,7 +209,8 @@ On 2026-12-08:
   IU-263.8311.190, with dynamic enable/disable eligibility.
 - The ZIP was uploaded to JetBrains Marketplace (edit page for plugin
   34576-folder-sizes) via the browser-automation bridge; Marketplace reported
-  **Upload Successful** and the update is under moderation.
+  **Upload Successful**. On 2026-12-07 Marketplace approved the update and made
+  it public: https://plugins.jetbrains.com/plugin/34576-folder-sizes/versions/stable/1233533.
 
 After copying a new build into the user plugin directory, restart IntelliJ to load it.
 
