@@ -163,8 +163,15 @@ Before upload, all 17 unit tests passed and Plugin Verifier reported
 enable/disable eligibility. Marketplace confirmed **Upload Successful**; on 2026-12-07 the plugin was
 approved and is now publicly available at
 https://plugins.jetbrains.com/plugin/34576-folder-sizes/versions/stable/1233533.
-The 1.0.2 build was not deployed to the local IDE plugin directory; the running
-IntelliJ still has the 2026-12-06 build.
+The 1.0.2 build was deployed on 2026-12-08 from the JetBrains Marketplace
+download (`https://plugins.jetbrains.com/plugin/download?pluginId=34576&version=1.0.2`),
+replacing the 1.0.1 install. The Marketplace ZIP (46,131 bytes, SHA-256
+`2f3032806869c05760e3e05fee06ea1d84712d6de9102b8d453b3ca8ad5201f1`) is a
+re-package of the same JAR (SHA-256 `6d70cd51fa67dec8540c643f6a17b4c4372cd0817760b4799cd925e00c1a1dae`);
+the installed JAR was verified byte-identical to the local build. The previous
+1.0.1 install was moved aside to `folder-sizes.bak-1.0.1-2026-12-08` in the
+same plugins directory. IntelliJ must be restarted (or the plugin dynamically
+re-enabled) to load it.
 
 Keep all email addresses out of tracked repository files and plugin metadata.
 The Marketplace vendor email is private. Direct public support and user
